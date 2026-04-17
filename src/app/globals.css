@@ -1,26 +1,37 @@
 @import "tailwindcss";
 
+/* Airbnb Design System tokens (wantify) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* Brand */
+  --color-rausch: #ff385c;
+  --color-rausch-deep: #e00b41;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Text */
+  --color-text-primary: #222222;
+  --color-text-secondary: #6a6a6a;
+  --color-text-disabled: rgba(0, 0, 0, 0.24);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Surface */
+  --color-bg: #ffffff;
+  --color-surface: #f2f2f2;
+  --color-border: #c1c1c1;
+
+  /* Shadow */
+  --shadow-card: rgba(0,0,0,0.02) 0px 0px 0px 1px,
+                 rgba(0,0,0,0.04) 0px 2px 6px,
+                 rgba(0,0,0,0.10) 0px 4px 8px;
+  --shadow-hover: rgba(0,0,0,0.08) 0px 4px 12px;
+
+  /* Radius */
+  --radius-btn: 8px;
+  --radius-badge: 14px;
+  --radius-card: 20px;
+  --radius-large: 32px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  font-family: -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
