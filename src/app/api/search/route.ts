@@ -16,8 +16,16 @@ export async function GET(req: NextRequest) {
     ...(yahooResults.status === "fulfilled" ? yahooResults.value : []),
   ]
 
-  // 価格順にソート
-  results.sort((a, b) => a.price - b.price)
+  // 各APIが返す順（関連性・人気順）を尊重しつつ、同一ソース内の順序を保持
+  // 楽天・Yahooを交互に並べて両サイトの結果をバランスよく表示
+  const rakuten = rakutenResults.status === "fulfilled" ? rakutenResults.value : []
+  const yahoo   = yahooResults.status === "fulfilled"   ? yahooResults.value   : []
+  const merged: typeof results = []
+  const max = Math.max(rakuten.length, yahoo.length)
+  for (let i = 0; i < max; i++) {
+    if (rakuten[i]) merged.push(rakuten[i])
+    if (yahoo[i])   merged.push(yahoo[i])
+  }
 
-  return NextResponse.json({ results })
+  return NextResponse.json({ results: merged })
 }
