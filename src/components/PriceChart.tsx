@@ -1,14 +1,15 @@
 "use client"
 
 import {
-  BarChart,
-  Bar,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   Tooltip,
   ReferenceLine,
   ResponsiveContainer,
-  Cell,
+  CartesianGrid,
+  Dot,
 } from "recharts"
 
 interface HistoryPoint {
@@ -38,7 +39,7 @@ function formatPrice(value: number) {
   return `¥${value.toLocaleString()}`
 }
 
-// 決定論的なダミー価格履歴を生成（サイン波で自然な変動を再現）
+// 決定論的なダミー価格履歴（サイン波で自然な変動を再現）
 function generateDemoHistory(basePrice: number): HistoryPoint[] {
   const now = new Date()
   return Array.from({ length: 14 }, (_, i) => {
@@ -51,6 +52,25 @@ function generateDemoHistory(basePrice: number): HistoryPoint[] {
       checked_at: date.toISOString(),
     }
   })
+}
+
+// カスタムTooltip
+function CustomTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean
+  payload?: { value: number }[]
+  label?: string
+}) {
+  if (!active || !payload?.length) return null
+  return (
+    <div className="bg-white border border-[#e9e9e7] rounded-md px-3 py-2 text-xs shadow-sm">
+      <p className="text-[#9b9a97] mb-0.5">{label}</p>
+      <p className="font-semibold text-[#191919]">{formatPrice(payload[0].value)}</p>
+    </div>
+  )
 }
 
 export default function PriceChart({ history, targetPrice, currentPrice, mini = false }: PriceChartProps) {
@@ -68,29 +88,47 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
     }
   }
 
-  const data: ChartEntry[] = Array.from(byDate.entries()).map(([date, price]) => ({
-    date,
-    price,
-  }))
+  const data: ChartEntry[] = Array.from(byDate.entries()).map(([date, price]) => ({ date, price }))
 
   const prices = data.map(d => d.price)
   const minPrice = Math.min(...prices)
   const maxPrice = Math.max(...prices)
-  const yMin = Math.floor(minPrice * 0.93 / 100) * 100
-  const yMax = Math.ceil(maxPrice * 1.05 / 100) * 100
+  const padding = (maxPrice - minPrice) * 0.3 || basePrice * 0.05
+  const yMin = Math.floor((minPrice - padding) / 100) * 100
+  const yMax = Math.ceil((maxPrice + padding) / 100) * 100
+
+  const chartHeight = mini ? 80 : 220
 
   return (
     <div className="w-full relative">
-      <ResponsiveContainer width="100%" height={mini ? 96 : 200}>
-        <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+      <ResponsiveContainer width="100%" height={chartHeight}>
+        <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id="priceGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#191919" stopOpacity={0.08} />
+              <stop offset="100%" stopColor="#191919" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+
+          {!mini && (
+            <CartesianGrid
+              strokeDasharray="0"
+              vertical={false}
+              stroke="#e9e9e7"
+              strokeWidth={1}
+            />
+          )}
+
           {!mini && (
             <XAxis
               dataKey="date"
               tick={{ fontSize: 11, fill: "#9b9a97" }}
               axisLine={false}
               tickLine={false}
+              interval="preserveStartEnd"
             />
           )}
+
           {!mini && (
             <YAxis
               domain={[yMin, yMax]}
@@ -101,55 +139,60 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
               width={48}
             />
           )}
+
           {mini && <YAxis domain={[yMin, yMax]} hide />}
 
-          {!isDemo && (
-            <Tooltip
-              formatter={(value) => [formatPrice(Number(value ?? 0)), "価格"]}
-              contentStyle={{
-                fontSize: 12,
-                borderRadius: 6,
-                border: "1px solid #e9e9e7",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-                color: "#191919",
-              }}
-            />
+          {!isDemo && !mini && (
+            <Tooltip content={<CustomTooltip />} />
           )}
 
           {targetPrice && (
             <ReferenceLine
               y={targetPrice}
               stroke="#191919"
-              strokeDasharray="4 2"
-              strokeOpacity={0.4}
+              strokeDasharray="4 3"
+              strokeOpacity={0.3}
               label={mini ? undefined : {
                 value: `目標 ${formatPrice(targetPrice)}`,
                 position: "insideTopRight",
                 fontSize: 11,
                 fill: "#787774",
+                dy: -6,
               }}
             />
           )}
 
-          <Bar dataKey="price" radius={[3, 3, 0, 0]} maxBarSize={mini ? 20 : 36}>
-            {data.map((entry, index) => (
-              <Cell
-                key={index}
-                fill={
-                  targetPrice && entry.price <= targetPrice
-                    ? "#191919"
-                    : "#d4d4d0"
-                }
-                fillOpacity={isDemo ? 0.5 : 1}
-              />
-            ))}
-          </Bar>
-        </BarChart>
+          <Area
+            type="monotone"
+            dataKey="price"
+            stroke="#191919"
+            strokeWidth={mini ? 1.5 : 2}
+            strokeOpacity={isDemo ? 0.35 : 1}
+            fill="url(#priceGrad)"
+            fillOpacity={isDemo ? 0.5 : 1}
+            dot={mini ? false : (props) => {
+              const { cx, cy, index } = props
+              if (index !== data.length - 1) return <g key={index} />
+              return (
+                <Dot
+                  key={index}
+                  cx={cx}
+                  cy={cy}
+                  r={3}
+                  fill="#191919"
+                  stroke="white"
+                  strokeWidth={2}
+                />
+              )
+            }}
+            activeDot={mini ? false : { r: 4, fill: "#191919", strokeWidth: 0 }}
+          />
+        </AreaChart>
       </ResponsiveContainer>
 
       {/* デモラベル */}
       {isDemo && (
-        <span className="absolute bottom-1 right-1 text-[10px] text-[#9b9a97] bg-white/80 px-1.5 py-0.5 rounded border border-[#e9e9e7]">
+        <span className="absolute bottom-1 right-1 text-[10px] text-[#9b9a97] bg-white/90 px-1.5 py-0.5 rounded border border-[#e9e9e7]">
           デモデータ
         </span>
       )}
