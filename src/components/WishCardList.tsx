@@ -44,69 +44,74 @@ export default function WishCardList({ item }: WishCardListProps) {
   return (
     <Link href={`/item/${item.id}`} className="block group">
       <div
-        className="bg-white rounded-[20px] overflow-hidden transition-shadow duration-200 flex"
+        className="bg-white rounded-lg overflow-hidden transition-shadow duration-150 flex"
         style={{ boxShadow: "var(--shadow-card)" }}
         onMouseEnter={e => (e.currentTarget.style.boxShadow = "var(--shadow-hover)")}
         onMouseLeave={e => (e.currentTarget.style.boxShadow = "var(--shadow-card)")}
       >
-        {/* 商品画像（正方形） */}
-        <div className="relative w-28 flex-shrink-0 bg-[#f2f2f2]">
+        {/* 商品画像 */}
+        <div className="relative w-24 flex-shrink-0 bg-[#f7f7f5]">
           {item.image_url ? (
             <Image
               src={item.image_url}
               alt={item.name}
               fill
               className="object-cover"
-              sizes="112px"
+              sizes="96px"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-3xl text-[#c1c1c1]">
+            <div className="w-full h-full flex items-center justify-center text-2xl text-[#c7c7c4]">
               🛍
             </div>
           )}
           {isAtTarget && (
-            <span className="absolute top-2 left-2 bg-[#ff385c] text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full leading-tight">
+            <span className="absolute top-1.5 left-1.5 bg-[#191919] text-white text-[9px] font-medium px-1.5 py-0.5 rounded leading-tight">
               目標以下
             </span>
           )}
         </div>
 
-        {/* 左カラム：商品情報 */}
-        <div className="flex flex-col justify-between p-4 w-44 flex-shrink-0 border-r border-[#f2f2f2]">
-          <p className="text-sm font-semibold text-[#222222] line-clamp-3 leading-snug">
+        {/* 商品情報 */}
+        <div className="flex flex-col justify-between py-3 px-3 w-40 flex-shrink-0 border-r border-[#e9e9e7]">
+          <p className="text-xs font-medium text-[#191919] line-clamp-3 leading-snug">
             {item.name}
           </p>
 
           <div className="mt-2">
             {currentPrice !== null ? (
-              <p className={`text-base font-bold ${isAtTarget ? "text-[#ff385c]" : "text-[#222222]"}`}>
+              <p className="text-sm font-semibold text-[#191919]">
                 ¥{currentPrice.toLocaleString()}
               </p>
             ) : (
-              <p className="text-sm text-[#6a6a6a]">取得中...</p>
+              <p className="text-xs text-[#9b9a97]">取得中...</p>
             )}
             {lowestPrice !== null && lowestPrice < (currentPrice ?? Infinity) && (
-              <p className="text-xs text-[#6a6a6a]">
+              <p className="text-xs text-[#9b9a97]">
                 最安 ¥{lowestPrice.toLocaleString()}
               </p>
             )}
             {item.target_price && (
-              <p className="text-xs text-[#6a6a6a] mt-0.5">
+              <p className="text-xs text-[#9b9a97] mt-0.5">
                 目標 ¥{item.target_price.toLocaleString()}
               </p>
             )}
           </div>
         </div>
 
-        {/* 右カラム：ミニグラフ */}
-        <div className="flex-1 px-3 py-3 flex items-center min-w-0">
+        {/* ミニグラフ */}
+        <div className="flex-1 px-2 py-2 flex items-center min-w-0">
           {loading ? (
-            <div className="w-full h-24 flex items-center justify-center text-xs text-[#c1c1c1] animate-pulse">
+            <div className="w-full h-20 flex items-center justify-center text-xs text-[#c7c7c4] animate-pulse">
               読み込み中...
             </div>
           ) : (
             <div className="w-full" onClick={e => e.preventDefault()}>
-              <PriceChart history={history} targetPrice={item.target_price} mini />
+              <PriceChart
+                history={history}
+                targetPrice={item.target_price}
+                currentPrice={currentPrice}
+                mini
+              />
             </div>
           )}
         </div>

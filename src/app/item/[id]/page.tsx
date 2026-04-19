@@ -73,13 +73,13 @@ export default async function ItemPage({
       {/* 戻るリンク */}
       <Link
         href="/"
-        className="text-sm text-[#6a6a6a] hover:text-[#222222] flex items-center gap-1 mb-6"
+        className="text-xs text-[#9b9a97] hover:text-[#191919] flex items-center gap-1 mb-6 transition-colors"
       >
-        ← ウィッシュリストに戻る
+        ← 戻る
       </Link>
 
       {/* 商品画像 */}
-      <div className="relative aspect-[4/3] bg-[#f2f2f2] rounded-[20px] overflow-hidden mb-6">
+      <div className="relative aspect-[4/3] bg-[#f7f7f5] rounded-lg overflow-hidden mb-5">
         {item.image_url ? (
           <Image
             src={item.image_url}
@@ -89,42 +89,42 @@ export default async function ItemPage({
             sizes="(max-width: 640px) 100vw, 640px"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-6xl text-[#c1c1c1]">
+          <div className="w-full h-full flex items-center justify-center text-5xl text-[#c7c7c4]">
             🛍
           </div>
         )}
         {isAtTarget && (
-          <span className="absolute top-4 left-4 bg-[#ff385c] text-white text-sm font-semibold px-3 py-1 rounded-[14px]">
-            目標価格以下！
+          <span className="absolute top-3 left-3 bg-[#191919] text-white text-xs font-medium px-2 py-1 rounded">
+            目標価格以下
           </span>
         )}
       </div>
 
       {/* 商品名 */}
-      <h1 className="text-lg font-bold text-[#222222] mb-4 leading-snug">
+      <h1 className="text-base font-semibold text-[#191919] mb-5 leading-snug">
         {item.name}
       </h1>
 
       {/* 価格サマリー */}
-      <div className="flex gap-4 mb-6">
-        <div className="flex-1 bg-[#f7f7f7] rounded-[14px] p-4">
-          <p className="text-xs text-[#6a6a6a] mb-1">現在の最安値</p>
-          <p className="text-xl font-bold text-[#222222]">
+      <div className="flex gap-3 mb-6">
+        <div className="flex-1 bg-[#f7f7f5] rounded-lg p-3 border border-[#e9e9e7]">
+          <p className="text-[10px] text-[#9b9a97] mb-1">現在の最安値</p>
+          <p className="text-lg font-semibold text-[#191919]">
             {currentPrice !== null ? `¥${currentPrice.toLocaleString()}` : "—"}
           </p>
         </div>
         {item.target_price && (
-          <div className="flex-1 bg-[#f7f7f7] rounded-[14px] p-4">
-            <p className="text-xs text-[#6a6a6a] mb-1">目標価格</p>
-            <p className={`text-xl font-bold ${isAtTarget ? "text-[#ff385c]" : "text-[#222222]"}`}>
+          <div className={`flex-1 rounded-lg p-3 border ${isAtTarget ? "bg-[#191919] border-[#191919]" : "bg-[#f7f7f5] border-[#e9e9e7]"}`}>
+            <p className={`text-[10px] mb-1 ${isAtTarget ? "text-white/60" : "text-[#9b9a97]"}`}>目標価格</p>
+            <p className={`text-lg font-semibold ${isAtTarget ? "text-white" : "text-[#191919]"}`}>
               ¥{item.target_price.toLocaleString()}
             </p>
           </div>
         )}
         {lowestPrice !== null && lowestPrice < (currentPrice ?? Infinity) && (
-          <div className="flex-1 bg-[#f7f7f7] rounded-[14px] p-4">
-            <p className="text-xs text-[#6a6a6a] mb-1">過去最安値</p>
-            <p className="text-xl font-bold text-[#222222]">
+          <div className="flex-1 bg-[#f7f7f5] rounded-lg p-3 border border-[#e9e9e7]">
+            <p className="text-[10px] text-[#9b9a97] mb-1">過去最安値</p>
+            <p className="text-lg font-semibold text-[#191919]">
               ¥{lowestPrice.toLocaleString()}
             </p>
           </div>
@@ -133,40 +133,42 @@ export default async function ItemPage({
 
       {/* 価格推移グラフ */}
       <section className="mb-6">
-        <h2 className="text-sm font-semibold text-[#222222] mb-3">価格推移</h2>
+        <h2 className="text-xs font-medium text-[#787774] mb-2">価格推移</h2>
         <div
-          className="bg-white rounded-[20px] p-4"
-          style={{ boxShadow: "var(--shadow-card)" }}
+          className="bg-white rounded-lg p-4 border border-[#e9e9e7]"
         >
-          <PriceChart history={history} targetPrice={item.target_price} />
+          <PriceChart
+            history={history}
+            targetPrice={item.target_price}
+            currentPrice={currentPrice}
+          />
         </div>
       </section>
 
       {/* 各サイトで購入 */}
       {sources.length > 0 && (
         <section>
-          <h2 className="text-sm font-semibold text-[#222222] mb-3">各サイトで見る</h2>
-          <ul className="flex flex-col gap-2">
+          <h2 className="text-xs font-medium text-[#787774] mb-2">各サイトで見る</h2>
+          <ul className="flex flex-col gap-1.5">
             {sources.map(source => (
               <li key={source.id}>
                 <a
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between p-4 bg-white rounded-[14px] hover:bg-[#f7f7f7] transition-colors"
-                  style={{ boxShadow: "var(--shadow-card)" }}
+                  className="flex items-center justify-between px-4 py-3 bg-white rounded-lg border border-[#e9e9e7] hover:bg-[#f7f7f5] transition-colors"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-[#222222]">
+                    <p className="text-sm font-medium text-[#191919]">
                       {SOURCE_LABEL[source.source] ?? source.source}
                     </p>
                     {source.current_price && (
-                      <p className="text-sm text-[#6a6a6a] mt-0.5">
+                      <p className="text-xs text-[#9b9a97] mt-0.5">
                         ¥{source.current_price.toLocaleString()}
                       </p>
                     )}
                   </div>
-                  <span className="text-[#6a6a6a] text-sm">→</span>
+                  <span className="text-[#9b9a97] text-sm">→</span>
                 </a>
               </li>
             ))}

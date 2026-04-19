@@ -1,37 +1,37 @@
 @import "tailwindcss";
 
-/* Airbnb Design System tokens (wantify) */
+/* Notion-inspired monochrome design tokens */
 :root {
-  /* Brand */
-  --color-rausch: #ff385c;
-  --color-rausch-deep: #e00b41;
-
   /* Text */
-  --color-text-primary: #222222;
-  --color-text-secondary: #6a6a6a;
-  --color-text-disabled: rgba(0, 0, 0, 0.24);
+  --color-text-primary:   #191919;
+  --color-text-secondary: #787774;
+  --color-text-tertiary:  #9b9a97;
 
   /* Surface */
-  --color-bg: #ffffff;
-  --color-surface: #f2f2f2;
-  --color-border: #c1c1c1;
+  --color-bg:      #ffffff;
+  --color-surface: #f7f7f5;
+  --color-border:  #e9e9e7;
 
-  /* Shadow */
-  --shadow-card: rgba(0,0,0,0.02) 0px 0px 0px 1px,
-                 rgba(0,0,0,0.04) 0px 2px 6px,
-                 rgba(0,0,0,0.10) 0px 4px 8px;
-  --shadow-hover: rgba(0,0,0,0.08) 0px 4px 12px;
+  /* Accent (monochrome) */
+  --color-accent:       #191919;
+  --color-accent-hover: #37352f;
+
+  /* Semantic */
+  --color-alert: #eb5757;
+
+  /* Shadow — very subtle, Notion-style */
+  --shadow-card:  0 0 0 1px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
+  --shadow-hover: 0 0 0 1px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.08);
 
   /* Radius */
-  --radius-btn: 8px;
-  --radius-badge: 14px;
-  --radius-card: 20px;
-  --radius-large: 32px;
+  --radius-btn:   6px;
+  --radius-badge: 4px;
+  --radius-card:  8px;
 }
 
 body {
   color: var(--color-text-primary);
   background: var(--color-bg);
-  font-family: -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
+  font-family: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
 }

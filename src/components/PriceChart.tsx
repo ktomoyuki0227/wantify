@@ -20,6 +20,7 @@ interface HistoryPoint {
 interface PriceChartProps {
   history: HistoryPoint[]
   targetPrice: number | null
+  currentPrice?: number | null
   mini?: boolean
 }
 
@@ -37,18 +38,29 @@ function formatPrice(value: number) {
   return `¥${value.toLocaleString()}`
 }
 
-export default function PriceChart({ history, targetPrice, mini = false }: PriceChartProps) {
-  if (history.length === 0) {
-    return (
-      <div className={`flex items-center justify-center text-[#6a6a6a] ${mini ? "h-16 text-xs" : "h-40 text-sm"}`}>
-        {mini ? "履歴なし" : "価格履歴がまだありません。次回の自動チェック後に表示されます。"}
-      </div>
-    )
-  }
+// 決定論的なダミー価格履歴を生成（サイン波で自然な変動を再現）
+function generateDemoHistory(basePrice: number): HistoryPoint[] {
+  const now = new Date()
+  return Array.from({ length: 14 }, (_, i) => {
+    const date = new Date(now)
+    date.setDate(date.getDate() - (13 - i))
+    const factor = 1 + Math.sin(i * 1.1) * 0.06 + Math.cos(i * 0.7) * 0.03
+    return {
+      source_id: "demo",
+      price: Math.round((basePrice * factor) / 100) * 100,
+      checked_at: date.toISOString(),
+    }
+  })
+}
+
+export default function PriceChart({ history, targetPrice, currentPrice, mini = false }: PriceChartProps) {
+  const isDemo = history.length === 0
+  const basePrice = currentPrice ?? 10000
+  const displayHistory = isDemo ? generateDemoHistory(basePrice) : history
 
   // 日付ごとに最安値を集約
   const byDate = new Map<string, number>()
-  for (const point of history) {
+  for (const point of displayHistory) {
     const date = formatDate(point.checked_at)
     const existing = byDate.get(date)
     if (existing === undefined || point.price < existing) {
@@ -64,18 +76,17 @@ export default function PriceChart({ history, targetPrice, mini = false }: Price
   const prices = data.map(d => d.price)
   const minPrice = Math.min(...prices)
   const maxPrice = Math.max(...prices)
-  // Y軸に少し余裕を持たせる
-  const yMin = Math.floor(minPrice * 0.95 / 100) * 100
+  const yMin = Math.floor(minPrice * 0.93 / 100) * 100
   const yMax = Math.ceil(maxPrice * 1.05 / 100) * 100
 
   return (
-    <div className="w-full">
+    <div className="w-full relative">
       <ResponsiveContainer width="100%" height={mini ? 96 : 200}>
         <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           {!mini && (
             <XAxis
               dataKey="date"
-              tick={{ fontSize: 11, fill: "#6a6a6a" }}
+              tick={{ fontSize: 11, fill: "#9b9a97" }}
               axisLine={false}
               tickLine={false}
             />
@@ -84,51 +95,64 @@ export default function PriceChart({ history, targetPrice, mini = false }: Price
             <YAxis
               domain={[yMin, yMax]}
               tickFormatter={v => `¥${(v / 1000).toFixed(0)}k`}
-              tick={{ fontSize: 11, fill: "#6a6a6a" }}
+              tick={{ fontSize: 11, fill: "#9b9a97" }}
               axisLine={false}
               tickLine={false}
               width={48}
             />
           )}
-          {mini && (
-            <YAxis domain={[yMin, yMax]} hide />
+          {mini && <YAxis domain={[yMin, yMax]} hide />}
+
+          {!isDemo && (
+            <Tooltip
+              formatter={(value) => [formatPrice(Number(value ?? 0)), "価格"]}
+              contentStyle={{
+                fontSize: 12,
+                borderRadius: 6,
+                border: "1px solid #e9e9e7",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+                color: "#191919",
+              }}
+            />
           )}
-          <Tooltip
-            formatter={(value) => [formatPrice(Number(value ?? 0)), "価格"]}
-            contentStyle={{
-              fontSize: 12,
-              borderRadius: 8,
-              border: "1px solid #f2f2f2",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-            }}
-          />
+
           {targetPrice && (
             <ReferenceLine
               y={targetPrice}
-              stroke="#ff385c"
+              stroke="#191919"
               strokeDasharray="4 2"
+              strokeOpacity={0.4}
               label={mini ? undefined : {
                 value: `目標 ${formatPrice(targetPrice)}`,
                 position: "insideTopRight",
                 fontSize: 11,
-                fill: "#ff385c",
+                fill: "#787774",
               }}
             />
           )}
-          <Bar dataKey="price" radius={[3, 3, 0, 0]} maxBarSize={mini ? 20 : 40}>
+
+          <Bar dataKey="price" radius={[3, 3, 0, 0]} maxBarSize={mini ? 20 : 36}>
             {data.map((entry, index) => (
               <Cell
                 key={index}
                 fill={
                   targetPrice && entry.price <= targetPrice
-                    ? "#ff385c"
-                    : "#222222"
+                    ? "#191919"
+                    : "#d4d4d0"
                 }
+                fillOpacity={isDemo ? 0.5 : 1}
               />
             ))}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
+
+      {/* デモラベル */}
+      {isDemo && (
+        <span className="absolute bottom-1 right-1 text-[10px] text-[#9b9a97] bg-white/80 px-1.5 py-0.5 rounded border border-[#e9e9e7]">
+          デモデータ
+        </span>
+      )}
     </div>
   )
 }
