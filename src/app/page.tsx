@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
-import WishCard from "@/components/WishCard"
+import WishListView from "@/components/WishListView"
 import { WishItem } from "@/types"
 
 export default async function HomePage() {
@@ -57,18 +57,7 @@ export default async function HomePage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold text-[#222222]">
-          ウィッシュリスト
-          <span className="ml-2 text-sm font-normal text-[#6a6a6a]">{wishItems.length}件</span>
-        </h2>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-        {wishItems.map(item => (
-          <WishCard key={item.id} item={item} />
-        ))}
-      </div>
+      <WishListView items={wishItems} />
     </div>
   )
 }

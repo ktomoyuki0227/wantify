@@ -20,6 +20,7 @@ interface HistoryPoint {
 interface PriceChartProps {
   history: HistoryPoint[]
   targetPrice: number | null
+  mini?: boolean
 }
 
 interface ChartEntry {
@@ -36,11 +37,11 @@ function formatPrice(value: number) {
   return `¥${value.toLocaleString()}`
 }
 
-export default function PriceChart({ history, targetPrice }: PriceChartProps) {
+export default function PriceChart({ history, targetPrice, mini = false }: PriceChartProps) {
   if (history.length === 0) {
     return (
-      <div className="flex items-center justify-center h-40 text-sm text-[#6a6a6a]">
-        価格履歴がまだありません。次回の自動チェック後に表示されます。
+      <div className={`flex items-center justify-center text-[#6a6a6a] ${mini ? "h-16 text-xs" : "h-40 text-sm"}`}>
+        {mini ? "履歴なし" : "価格履歴がまだありません。次回の自動チェック後に表示されます。"}
       </div>
     )
   }
@@ -69,22 +70,29 @@ export default function PriceChart({ history, targetPrice }: PriceChartProps) {
 
   return (
     <div className="w-full">
-      <ResponsiveContainer width="100%" height={200}>
-        <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-          <XAxis
-            dataKey="date"
-            tick={{ fontSize: 11, fill: "#6a6a6a" }}
-            axisLine={false}
-            tickLine={false}
-          />
-          <YAxis
-            domain={[yMin, yMax]}
-            tickFormatter={v => `¥${(v / 1000).toFixed(0)}k`}
-            tick={{ fontSize: 11, fill: "#6a6a6a" }}
-            axisLine={false}
-            tickLine={false}
-            width={48}
-          />
+      <ResponsiveContainer width="100%" height={mini ? 96 : 200}>
+        <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+          {!mini && (
+            <XAxis
+              dataKey="date"
+              tick={{ fontSize: 11, fill: "#6a6a6a" }}
+              axisLine={false}
+              tickLine={false}
+            />
+          )}
+          {!mini && (
+            <YAxis
+              domain={[yMin, yMax]}
+              tickFormatter={v => `¥${(v / 1000).toFixed(0)}k`}
+              tick={{ fontSize: 11, fill: "#6a6a6a" }}
+              axisLine={false}
+              tickLine={false}
+              width={48}
+            />
+          )}
+          {mini && (
+            <YAxis domain={[yMin, yMax]} hide />
+          )}
           <Tooltip
             formatter={(value) => [formatPrice(Number(value ?? 0)), "価格"]}
             contentStyle={{
@@ -99,7 +107,7 @@ export default function PriceChart({ history, targetPrice }: PriceChartProps) {
               y={targetPrice}
               stroke="#ff385c"
               strokeDasharray="4 2"
-              label={{
+              label={mini ? undefined : {
                 value: `目標 ${formatPrice(targetPrice)}`,
                 position: "insideTopRight",
                 fontSize: 11,
@@ -107,7 +115,7 @@ export default function PriceChart({ history, targetPrice }: PriceChartProps) {
               }}
             />
           )}
-          <Bar dataKey="price" radius={[4, 4, 0, 0]} maxBarSize={40}>
+          <Bar dataKey="price" radius={[3, 3, 0, 0]} maxBarSize={mini ? 20 : 40}>
             {data.map((entry, index) => (
               <Cell
                 key={index}
