@@ -20,7 +20,7 @@ export async function searchRakuten(keyword: string): Promise<ProductSearchResul
     source: 'rakuten' as const,
     product_id: item.Item.itemCode,
     name: item.Item.itemName,
-    image_url: item.Item.mediumImageUrls?.[0]?.imageUrl ?? '',
+    image_url: (item.Item.mediumImageUrls?.[0]?.imageUrl ?? '').replace(/_ex=\d+x\d+/, '_ex=600x600'),
     price: item.Item.itemPrice,
     url: item.Item.itemUrl,
   }))

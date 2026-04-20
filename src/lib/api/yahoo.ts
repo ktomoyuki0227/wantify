@@ -8,7 +8,7 @@ export async function searchYahoo(keyword: string): Promise<ProductSearchResult[
     query: keyword,
     results: '10',
     sort: '+price',
-    image_size: '300',
+    image_size: '600',
   })
 
   const res = await fetch(`${BASE_URL}?${params}`)
@@ -20,7 +20,7 @@ export async function searchYahoo(keyword: string): Promise<ProductSearchResult[
     source: 'yahoo' as const,
     product_id: hit.code,
     name: hit.name,
-    image_url: hit.image?.medium ?? '',
+    image_url: hit.image?.large ?? hit.image?.medium ?? '',
     price: hit.price,
     url: hit.url,
   }))
@@ -45,5 +45,5 @@ interface YahooHit {
   name: string
   price: number
   url: string
-  image?: { medium: string }
+  image?: { small: string; medium: string; large: string }
 }

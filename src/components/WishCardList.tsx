@@ -99,7 +99,7 @@ export default function WishCardList({ item }: WishCardListProps) {
         </div>
 
         {/* ミニグラフ */}
-        <div className="flex-1 px-2 py-2 flex items-center min-w-0">
+        <div className="flex-1 px-2 py-2 flex items-center min-w-0 max-w-xs">
           {loading ? (
             <div className="w-full h-20 flex items-center justify-center text-xs text-[#c7c7c4] animate-pulse">
               読み込み中...

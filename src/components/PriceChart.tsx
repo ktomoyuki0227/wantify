@@ -140,9 +140,19 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
             />
           )}
 
-          {mini && <YAxis domain={[yMin, yMax]} hide />}
+          {mini && (
+            <YAxis
+              domain={[yMin, yMax]}
+              tickFormatter={v => `¥${Math.round(v / 1000)}k`}
+              tick={{ fontSize: 9, fill: "#9b9a97" }}
+              axisLine={false}
+              tickLine={false}
+              width={32}
+              tickCount={2}
+            />
+          )}
 
-          {!isDemo && !mini && (
+          {!isDemo && (
             <Tooltip content={<CustomTooltip />} />
           )}
 

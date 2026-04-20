@@ -8,15 +8,6 @@ export default function Header() {
           wantify
         </Link>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/add"
-            className="bg-[#191919] text-white text-sm font-medium px-4 py-1.5 rounded-md hover:bg-[#37352f] transition-colors"
-            style={{ minHeight: 36, display: "flex", alignItems: "center" }}
-          >
-            + 追加
-          </Link>
-        </div>
       </div>
     </header>
   )
