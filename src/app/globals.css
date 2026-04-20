@@ -1,37 +1,67 @@
 @import "tailwindcss";
 
-/* Notion-inspired monochrome design tokens */
+/* wantify — minimal editorial design system */
 :root {
   /* Text */
-  --color-text-primary:   #191919;
-  --color-text-secondary: #787774;
-  --color-text-tertiary:  #9b9a97;
+  --text-1: #111110;   /* headings, prices — near-black with warmth */
+  --text-2: #44433e;   /* body text */
+  --text-3: #878784;   /* labels, captions */
+  --text-4: #b8b7b3;   /* placeholders, disabled */
 
-  /* Surface */
-  --color-bg:      #ffffff;
-  --color-surface: #f7f7f5;
-  --color-border:  #e9e9e7;
+  /* Surfaces */
+  --bg-0:  #ffffff;    /* page background */
+  --bg-1:  #fafaf9;    /* subtle surface, card hover bg */
+  --bg-2:  #f4f4f3;    /* pressed / tag fill */
 
-  /* Accent (monochrome) */
-  --color-accent:       #191919;
-  --color-accent-hover: #37352f;
+  /* Borders */
+  --border-0: #ebebeb; /* default resting border */
+  --border-1: #d0cfcb; /* focused / stronger border */
+
+  /* Actions */
+  --accent:       #111110;
+  --accent-hover: #333332;
 
   /* Semantic */
-  --color-alert: #eb5757;
+  --alert: #d44c47;
 
-  /* Shadow — very subtle, Notion-style */
-  --shadow-card:  0 0 0 1px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
-  --shadow-hover: 0 0 0 1px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.08);
+  /* Shadows — extremely subtle, border-first philosophy */
+  --shadow-card:  0 0 0 1px var(--border-0);
+  --shadow-hover: 0 0 0 1px var(--border-1), 0 4px 16px rgba(0,0,0,0.06);
 
   /* Radius */
-  --radius-btn:   6px;
-  --radius-badge: 4px;
-  --radius-card:  8px;
+  --r-sm:  4px;
+  --r-md:  6px;
+  --r-lg:  10px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  color: var(--color-text-primary);
-  background: var(--color-bg);
-  font-family: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  -webkit-font-smoothing: antialiased;
+  color: var(--text-1);
+  background: var(--bg-0);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Tabular nums for prices */
+.price {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Section label */
+.label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }

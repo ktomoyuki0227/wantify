@@ -69,17 +69,20 @@ export default async function ItemPage({
     currentPrice <= item.target_price
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-8">
+    <div className="max-w-xl mx-auto px-5 py-8">
       {/* 戻るリンク */}
       <Link
         href="/"
-        className="text-xs text-[#9b9a97] hover:text-[#191919] flex items-center gap-1 mb-6 transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs text-[#878784] hover:text-[#111110] transition-colors mb-8"
       >
-        ← 戻る
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M8 2L4 6l4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        ウィッシュリストに戻る
       </Link>
 
       {/* 商品画像 */}
-      <div className="relative aspect-[4/3] bg-[#f7f7f5] rounded-lg overflow-hidden mb-5">
+      <div className="relative aspect-[4/3] bg-[#f4f4f3] rounded-lg overflow-hidden mb-5">
         {item.image_url ? (
           <Image
             src={item.image_url}
@@ -89,42 +92,42 @@ export default async function ItemPage({
             sizes="(max-width: 640px) 100vw, 640px"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-5xl text-[#c7c7c4]">
+          <div className="w-full h-full flex items-center justify-center text-5xl text-[#b8b7b3]">
             🛍
           </div>
         )}
         {isAtTarget && (
-          <span className="absolute top-3 left-3 bg-[#191919] text-white text-xs font-medium px-2 py-1 rounded">
-            目標価格以下
+          <span className="absolute top-3 left-3 bg-[#111110] text-white text-[10px] font-medium px-2 py-0.5 rounded-sm tracking-wide">
+            目標達成
           </span>
         )}
       </div>
 
       {/* 商品名 */}
-      <h1 className="text-base font-semibold text-[#191919] mb-5 leading-snug">
+      <h1 className="text-base font-semibold text-[#111110] mb-5 leading-snug">
         {item.name}
       </h1>
 
       {/* 価格サマリー */}
       <div className="flex gap-3 mb-6">
-        <div className="flex-1 bg-[#f7f7f5] rounded-lg p-3 border border-[#e9e9e7]">
-          <p className="text-[10px] text-[#9b9a97] mb-1">現在の最安値</p>
-          <p className="text-lg font-semibold text-[#191919]">
+        <div className="flex-1 bg-[#f4f4f3] rounded-lg p-3 border border-[#ebebeb]">
+          <p className="text-[10px] text-[#b8b7b3] mb-1">現在の最安値</p>
+          <p className="text-lg font-semibold text-[#111110] price">
             {currentPrice !== null ? `¥${currentPrice.toLocaleString()}` : "—"}
           </p>
         </div>
         {item.target_price && (
-          <div className={`flex-1 rounded-lg p-3 border ${isAtTarget ? "bg-[#191919] border-[#191919]" : "bg-[#f7f7f5] border-[#e9e9e7]"}`}>
-            <p className={`text-[10px] mb-1 ${isAtTarget ? "text-white/60" : "text-[#9b9a97]"}`}>目標価格</p>
-            <p className={`text-lg font-semibold ${isAtTarget ? "text-white" : "text-[#191919]"}`}>
+          <div className={`flex-1 rounded-lg p-3 border ${isAtTarget ? "bg-[#111110] border-[#111110]" : "bg-[#f4f4f3] border-[#ebebeb]"}`}>
+            <p className={`text-[10px] mb-1 ${isAtTarget ? "text-white/60" : "text-[#b8b7b3]"}`}>目標価格</p>
+            <p className={`text-lg font-semibold price ${isAtTarget ? "text-white" : "text-[#111110]"}`}>
               ¥{item.target_price.toLocaleString()}
             </p>
           </div>
         )}
         {lowestPrice !== null && lowestPrice < (currentPrice ?? Infinity) && (
-          <div className="flex-1 bg-[#f7f7f5] rounded-lg p-3 border border-[#e9e9e7]">
-            <p className="text-[10px] text-[#9b9a97] mb-1">過去最安値</p>
-            <p className="text-lg font-semibold text-[#191919]">
+          <div className="flex-1 bg-[#f4f4f3] rounded-lg p-3 border border-[#ebebeb]">
+            <p className="text-[10px] text-[#b8b7b3] mb-1">過去最安値</p>
+            <p className="text-lg font-semibold text-[#111110] price">
               ¥{lowestPrice.toLocaleString()}
             </p>
           </div>
@@ -133,10 +136,8 @@ export default async function ItemPage({
 
       {/* 価格推移グラフ */}
       <section className="mb-6">
-        <h2 className="text-xs font-medium text-[#787774] mb-2">価格推移</h2>
-        <div
-          className="bg-white rounded-lg p-4 border border-[#e9e9e7]"
-        >
+        <h2 className="text-[11px] font-medium tracking-widest uppercase text-[#878784] mb-3">価格推移</h2>
+        <div className="bg-white rounded-lg p-4 border border-[#ebebeb]">
           <PriceChart
             history={history}
             targetPrice={item.target_price}
@@ -148,7 +149,7 @@ export default async function ItemPage({
       {/* 各サイトで購入 */}
       {sources.length > 0 && (
         <section>
-          <h2 className="text-xs font-medium text-[#787774] mb-2">各サイトで見る</h2>
+          <h2 className="text-[11px] font-medium tracking-widest uppercase text-[#878784] mb-3">各サイトで見る</h2>
           <ul className="flex flex-col gap-1.5">
             {sources.map(source => (
               <li key={source.id}>
@@ -156,19 +157,21 @@ export default async function ItemPage({
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between px-4 py-3 bg-white rounded-lg border border-[#e9e9e7] hover:bg-[#f7f7f5] transition-colors"
+                  className="flex items-center justify-between px-4 py-3 bg-white rounded-lg border border-[#ebebeb] hover:bg-[#f4f4f3] transition-colors"
                 >
                   <div>
-                    <p className="text-sm font-medium text-[#191919]">
+                    <p className="text-sm font-medium text-[#111110]">
                       {SOURCE_LABEL[source.source] ?? source.source}
                     </p>
                     {source.current_price && (
-                      <p className="text-xs text-[#9b9a97] mt-0.5">
+                      <p className="text-xs text-[#878784] mt-0.5 price">
                         ¥{source.current_price.toLocaleString()}
                       </p>
                     )}
                   </div>
-                  <span className="text-[#9b9a97] text-sm">→</span>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="text-[#b8b7b3]">
+                    <path d="M3 7h8M8 4l3 3-3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </a>
               </li>
             ))}

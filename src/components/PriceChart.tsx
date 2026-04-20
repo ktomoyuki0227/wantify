@@ -66,9 +66,9 @@ function CustomTooltip({
 }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-white border border-[#e9e9e7] rounded-md px-3 py-2 text-xs shadow-sm">
-      <p className="text-[#9b9a97] mb-0.5">{label}</p>
-      <p className="font-semibold text-[#191919]">{formatPrice(payload[0].value)}</p>
+    <div className="bg-white border border-[#ebebeb] rounded-md px-3 py-2 text-xs shadow-sm">
+      <p className="text-[#b8b7b3] mb-0.5">{label}</p>
+      <p className="font-semibold text-[#111110]">{formatPrice(payload[0].value)}</p>
     </div>
   )
 }
@@ -105,8 +105,8 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
         <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="priceGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#191919" stopOpacity={0.08} />
-              <stop offset="100%" stopColor="#191919" stopOpacity={0} />
+              <stop offset="0%" stopColor="#111110" stopOpacity={0.08} />
+              <stop offset="100%" stopColor="#111110" stopOpacity={0} />
             </linearGradient>
           </defs>
 
@@ -114,7 +114,7 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
             <CartesianGrid
               strokeDasharray="0"
               vertical={false}
-              stroke="#e9e9e7"
+              stroke="#ebebeb"
               strokeWidth={1}
             />
           )}
@@ -122,7 +122,7 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
           {!mini && (
             <XAxis
               dataKey="date"
-              tick={{ fontSize: 11, fill: "#9b9a97" }}
+              tick={{ fontSize: 11, fill: "#b8b7b3" }}
               axisLine={false}
               tickLine={false}
               interval="preserveStartEnd"
@@ -133,7 +133,7 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
             <YAxis
               domain={[yMin, yMax]}
               tickFormatter={v => `¥${(v / 1000).toFixed(0)}k`}
-              tick={{ fontSize: 11, fill: "#9b9a97" }}
+              tick={{ fontSize: 11, fill: "#b8b7b3" }}
               axisLine={false}
               tickLine={false}
               width={48}
@@ -144,7 +144,7 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
             <YAxis
               domain={[yMin, yMax]}
               tickFormatter={v => `¥${Math.round(v / 1000)}k`}
-              tick={{ fontSize: 9, fill: "#9b9a97" }}
+              tick={{ fontSize: 9, fill: "#b8b7b3" }}
               axisLine={false}
               tickLine={false}
               width={32}
@@ -159,14 +159,14 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
           {targetPrice && (
             <ReferenceLine
               y={targetPrice}
-              stroke="#191919"
+              stroke="#111110"
               strokeDasharray="4 3"
               strokeOpacity={0.3}
               label={mini ? undefined : {
                 value: `目標 ${formatPrice(targetPrice)}`,
                 position: "insideTopRight",
                 fontSize: 11,
-                fill: "#787774",
+                fill: "#878784",
                 dy: -6,
               }}
             />
@@ -175,7 +175,7 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
           <Area
             type="monotone"
             dataKey="price"
-            stroke="#191919"
+            stroke="#111110"
             strokeWidth={mini ? 1.5 : 2}
             strokeOpacity={isDemo ? 0.35 : 1}
             fill="url(#priceGrad)"
@@ -189,20 +189,20 @@ export default function PriceChart({ history, targetPrice, currentPrice, mini = 
                   cx={cx}
                   cy={cy}
                   r={3}
-                  fill="#191919"
+                  fill="#111110"
                   stroke="white"
                   strokeWidth={2}
                 />
               )
             }}
-            activeDot={mini ? false : { r: 4, fill: "#191919", strokeWidth: 0 }}
+            activeDot={mini ? false : { r: 4, fill: "#111110", strokeWidth: 0 }}
           />
         </AreaChart>
       </ResponsiveContainer>
 
       {/* デモラベル */}
       {isDemo && (
-        <span className="absolute bottom-1 right-1 text-[10px] text-[#9b9a97] bg-white/90 px-1.5 py-0.5 rounded border border-[#e9e9e7]">
+        <span className="absolute bottom-1 right-1 text-[10px] text-[#b8b7b3] bg-white/90 px-1.5 py-0.5 rounded border border-[#ebebeb]">
           デモデータ
         </span>
       )}
